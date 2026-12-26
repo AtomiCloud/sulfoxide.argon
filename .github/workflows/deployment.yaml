@@ -6,13 +6,11 @@ on:
 jobs:
   precommit:
     name: Pre-commit Check
-    runs-on:
-      - nscloud-ubuntu-22.04-amd64-4x8-with-cache
-      - nscloud-cache-size-50gb
-      - nscloud-cache-tag-sulfoxide-argon-nix-store-cache
-      - nscloud-git-mirror-1gb
+    runs-on: ubuntu-22.04
     steps:
       - uses: AtomiCloud/actions.setup-nix@v1.2.1
+        with:
+          namespacelabs: 'false'
       - name: Run pre-commit
         run: nix develop .#ci -c ./scripts/ci/pre-commit.sh
 
@@ -21,14 +19,14 @@ jobs:
     needs:
       - precommit
     if: github.ref == 'refs/heads/main'
-    runs-on:
-      - nscloud-ubuntu-22.04-amd64-4x8-with-cache
-      - nscloud-cache-size-50gb
-      - nscloud-cache-tag-sulfoxide-argon-releaser-nix-store-cache
-      - nscloud-git-mirror-1gb
+    runs-on: ubuntu-22.04
     steps:
       - uses: AtomiCloud/actions.setup-nix@v1.2.1
+        with:
+          namespacelabs: 'false'
       - uses: AtomiCloud/actions.cache-npm@v1.0.1
+        with:
+          namespacelabs: 'false'
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
